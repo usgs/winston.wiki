@@ -10,6 +10,7 @@
 * A skeleton of Markdown-based documentation is in place. Documentation can be [browsed in the source repository](https://github.com/usgs/winston/blob/master/src/main/resources/docs/WWS.md) or through [WWS](http://pubavo1.wr.usgs.gov:16023/docs/WWS.html).
 * wws.maxConnections is no longer supported. A connection uses minimal server resources. There's no need to set an artificial cap on the number of open connections.
 * defaults have been established for most configuration options, permitting use of simpler config files.
+
 ## Internal changes
 * Home-grown network code has been replaced with Netty.
 * Full HTTP support provided by Netty allows data to be returned to clients in chunks. This will allow support of arbitrary length data requests over HTTP to be added via FDSNWS.
