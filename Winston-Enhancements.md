@@ -19,17 +19,6 @@
 % java -jar winston.jar reconfigure
 ```
 
-### Replace legacy networking code 
-
-[Issue #16](https://github.com/usgs/winston/issues/16)
-
-- Legacy networking code leaks handlers causing server to become unresponsive.
-- Current code ties a single database connection to a single handler, causing its database connection to be unavailable until data has been returned to the client.
-
-### Implement DB connection pooling 
-
-[Issue #17](https://github.com/usgs/winston/issues/17)
-
 # ImportEW
 ### Filter waveforms before calculating heli table 
 
