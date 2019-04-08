@@ -1,0 +1,31 @@
+Winston has the ability to store instrument location in the database.  Configuring should alleviate the need to configure locations in the external software (e.g. DataSources.config in Swarm) if that software is capable of retrieving location from Winston.  It will also allow custom applications to get this information through the Winston API.  Below are the instructions on how to configure the instrument location in Winston:
+
+	* Connect to Winston MySQL database
+		** _mysql -u root -p_  (you will be prompted for password after hitting enter; user name may be different)
+		** MariaDB [W_ROOT]> _use W_ROOT_;
+	* The locations are configured in the instruments table: _MariaDB [W_ROOT]> show columns from instruments;_
+
+	** **iid **- Instrument ID.  This can be auto-generated so it is not necessary to be specified.
+	** **name** - Use the 1-5 character station name, e.g. FG8. 
+	** **description **- Description of the station, e.g. Fuego
+	** **lon **- Longitude in DD; e.g. -90.9359
+	** **lat **- Latitude in DD; e.g. 14.4325
+	** **height** - elevation in meters; e.g. 3636
+	** **timezone **- Timezone used to stamp time on the data.  This is typically UTC and can be left blank.  If the instruments are configured to stamp time using localtime, this should be configured.
+	* Add data to the instruments table
+		** MariaDB [W_ROOT]> _insert into instruments values (NULL, 'FG8','Fuego', -90.9359, 14.4325, 3636, NULL);_
+			*** The iid will automatically be generated.
+			*** See above for description of columns.
+		** Repeat for all other stations.
+	* To view contents of table: _use W_ROOT;_
+		** MariaDB [W_ROOT]> _select * from instruments;_
+
+	* Now that we have data in the instruments table, we have to map the channels to the stations.  The channels table will contain an iid column that is blank and needs to be populated.
+	** MariaDB [W_ROOT]> _show columns from channels;_
+
+	* Update the channels table:
+
+		** MariaDB [W_ROOT]> _update channels a join instruments b on a.code like concat(b.name,'$%$%') set a.iid=b.iid;_
+	* Check channels table:
+
+		** MariaDB [W_ROOT]> _select a.code, b.iid, b.name, b.description from channels a join instruments b on a.iid=b.iid;_
