@@ -1,0 +1,87 @@
+
+	* Install MariaDB if not already installed:
+
+		** _yum install mariadb-server_
+		** _systemctl enable mariadb_
+		** _systemctl start mariadb_
+		** _mysqladmin -u root password 'newpassword' --socket /mysql_
+		** _mysql -u root -p_
+			*** mysql> _CREATE USER 'winstonuser'@'localhost' IDENTIFIED BY 'password';_
+			*** mysql> _GRANT ALL PRIVILEGES ON *.* TO 'winstonuser'@'localhost' WITH GRANT OPTION;_
+			*** mysql> _CREATE USER 'winstonuser'@'%' IDENTIFIED BY 'password';_
+			*** mysql> _GRANT ALL PRIVILEGES ON *.* TO 'winstonuser'@'%' WITH GRANT OPTION;_
+			*** mysql> _flush privileges;_
+		** To access via MySQL workbench on PC (optional):
+			*** Open port 3306 on router
+			*** _firewall-cmd --zone=public --add-port=3306/tcp --permanent_
+			*** _firewall-cmd --reload_
+			*** grant user remote access permissions
+	* Download and install Winston from https://volcanoes.usgs.gov/software/winston/index.shtml
+		** Install under /opt/winston (e.g. /opt/winston/winston-1.12.0)
+		** Create install link to version
+			*** _cd /opt/winston_
+			*** _ln -s /opt/winston/winston-1.12.0 install_
+		** Edit configuration files
+			*** WWS.config - Edit IP address (and port if necessary)
+			*** Winston.config - Edit database user and password
+		** Open up port for external access:
+			*** _firewall-cmd --permanent --zone=public --add-port=16024/tcp_
+			*** _firewall-cmd --reload_
+		** Configure router to open port 16024 (if to be accessed externally)
+		** Access via URL http://<IP address>:16024/
+	* Configure instruments -  Winston Instruments Configuration
+	* Set up service for Winston to start on boot.  As root do:
+		** Create winston.service in _/etc/systemd/system_:
+----
+
+[Unit]
+Description             = Winston
+Wants                   = network.target
+After                   = multi-user.target mariadb.service
+Requires                = mariadb.service
+[Service]
+#Type                   = forking
+WorkingDirectory        = /opt/winston/install/
+ExecStart               = /bin/sh -c '/opt/winston/install/bin/WWS.sh'
+ExecStop                = /bin/pkill -9 `ps -ef | grep wsinton | grep -v grep | awk '{print$2}'`
+#ExecReload              =
+StandardOutput          = null
+StandardError           = null
+User                    = winston
+Group                   = winston
+[Install]
+WantedBy                = multi-user.target
+
+----
+		* Run commands:
+			** _systemctl daemon-reload_
+			** _systemctl start winston.service_
+			** _systemctl enable winston.service_
+		* To troubleshoot:
+			** _systemctl status winston.service_
+	* To import Earthworm wave data:
+		** Set up export_generic in Earthworm
+		** Configure ImportEW.config in Winston and test
+		** Create importew.service in /etc/systemd/system:
+----
+
+[Unit]
+Description             = Winston Earthworm Importer
+Wants                   = network.target
+After                   = multi-user.target mariadb.service
+Requires                = mariadb.service
+[Service]
+WorkingDirectory        = /opt/winston/install
+EnvironmentFile         =
+ExecStart               = /bin/sh -c '/bin/java -Xmx64M -cp /opt/winston/install/lib/winston.jar gov.usgs.winston.in.ew.ImportEW /opt/winston/install/ImportEW.config -i > /opt/winston/install/log/ImportEW.log 2>&1'
+ExecStop                = /bin/pkill -f gov.usgs.winston.in.ew.ImportEW
+ExecReload              =
+StandardOutput          = null
+StandardError           = null
+User                    = winston
+Group                   = winston
+[Install]
+
+WantedBy                = multi-user.target
+
+----
