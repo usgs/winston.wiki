@@ -1,0 +1,22 @@
+----
+[Unit]
+Description             = Winston Earthworm Importer
+Wants                   = network.target
+After                   = multi-user.target mariadb.service
+Requires                = mariadb.service
+
+[Service]
+WorkingDirectory        = /opt/winston/install
+EnvironmentFile         =
+ExecStart               = /bin/sh -c '/bin/java -Xmx64M -cp /opt/winston/install/lib/winston.jar gov.usgs.winston.in.ew.ImportEW /opt/winston/install/ImportEW.config -i > /opt/winston/install/log/ImportEW.log 2>&1'
+ExecStop                = /bin/pkill -f gov.usgs.winston.in.ew.ImportEW
+ExecReload              =
+StandardOutput          = null
+StandardError           = null
+User                    = winston
+Group                   = winston
+
+[Install]
+WantedBy                = multi-user.target
+
+----
