@@ -1,0 +1,21 @@
+* Install Java 6 or higher if not already installed
+* Install MySQL from https://dev.mysql.com/downloads/mysql/5.7.html#downloads
+** Be sure to set root password
+* Configure MySQL with new Winston user:
+** _mysql -u root -p_
+*** _mysql> CREATE USER 'winstonuser'@'localhost' IDENTIFIED BY 'password';_
+*** _mysql> GRANT ALL PRIVILEGES ON . TO 'winstonuser'@'localhost' WITH GRANT OPTION;_
+*** _mysql> CREATE USER 'winstonuser'@'%' IDENTIFIED BY 'password';_
+*** _mysql> GRANT ALL PRIVILEGES ON . TO 'winstonuser'@'%' WITH GRANT OPTION;_
+*** _mysql> flush privileges;_
+
+* Download and install Winston from https://volcanoes.usgs.gov/software/winston/index.shtml
+** Edit configuration files
+*** WWS.config - Edit IP address (and port if not using default)
+*** Winston.config - Edit database user (winstonuser) and password (as selected above)
+
+* Run _bin/WWS.bat_ to start Winston
+** Make sure there are no errors in WWS.log
+** Optionally configure to start automatically on boot in Task Scheduler
+
+
