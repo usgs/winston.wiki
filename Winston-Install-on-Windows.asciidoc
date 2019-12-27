@@ -1,4 +1,4 @@
-* Install Java 6 or higher if not already installed
+* Install Java 8 or higher if not already installed
 * Install MySQL from https://dev.mysql.com/downloads/mysql/5.7.html#downloads
 ** Be sure to set root password
 * Configure MySQL with new Winston user:
